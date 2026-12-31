@@ -1,0 +1,416 @@
+:root {
+  --ink: #f7efe2;
+  --ink-muted: rgba(247, 239, 226, 0.72);
+  --surface: rgba(18, 22, 30, 0.56);
+  --surface-strong: rgba(16, 20, 28, 0.78);
+  --line: rgba(247, 239, 226, 0.16);
+  --accent: #f0a452;
+  --accent-ink: #1a120a;
+  --target-size: 24px;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, sans-serif;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: #141923;
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.game-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Full-screen invisible left/right touch steering zones */
+.touch-zones {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.game-shell.racing .touch-zones {
+  pointer-events: auto;
+}
+
+.touch-zone {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  padding: 0 max(1.25rem, env(safe-area-inset-left, 0px))
+    max(2.75rem, calc(env(safe-area-inset-bottom, 0px) + 1.8rem));
+  touch-action: none;
+  transition: background 140ms ease;
+}
+
+.touch-right {
+  justify-content: flex-end;
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+
+.touch-chevron {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: rgba(18, 22, 30, 0.34);
+  border: 1px solid rgba(247, 239, 226, 0.22);
+  color: rgba(247, 239, 226, 0.72);
+  font-size: 1.8rem;
+  line-height: 1;
+  padding-bottom: 3px;
+  transition: transform 110ms ease, background 110ms ease, color 110ms ease;
+}
+
+@media (pointer: coarse) {
+  .touch-chevron {
+    display: flex;
+  }
+}
+
+.touch-zone.active {
+  background: radial-gradient(
+    ellipse at bottom,
+    rgba(240, 164, 82, 0.14),
+    transparent 65%
+  );
+}
+
+.touch-zone.active .touch-chevron {
+  background: rgba(240, 164, 82, 0.42);
+  color: #fff;
+  transform: scale(0.94);
+}
+
+/* HUD top bar */
+.hud-top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+  padding-left: max(0.9rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.9rem, env(safe-area-inset-right, 0px));
+  pointer-events: none;
+}
+
+.hud-pill {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.4rem 0.72rem;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-label {
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.hud-value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.hud-value small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-left: 1px;
+}
+
+.hud-unit {
+  font-size: 0.68rem;
+  color: var(--ink-muted);
+}
+
+.hud-progress-wrap {
+  flex: 1;
+  min-width: 0;
+  max-width: 340px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.hud-progress-track {
+  position: relative;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(18, 22, 30, 0.56);
+  border: 1px solid var(--line);
+  overflow: visible;
+}
+
+.hud-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e59348, #ffd089);
+}
+
+.hud-progress-markers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hud-marker {
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(18, 22, 30, 0.85);
+}
+
+.hud-marker.player {
+  width: 10px;
+  height: 10px;
+  background: #ffd38c;
+  z-index: 2;
+}
+
+.hud-progress-meta {
+  font-size: 0.68rem;
+  color: rgba(247, 239, 226, 0.92);
+  letter-spacing: 0.03em;
+  padding: 0.14rem 0.48rem;
+  border-radius: 6px;
+  background: rgba(16, 20, 28, 0.44);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-right-group {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Bottom hints */
+.hud-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));
+  padding-left: max(0.9rem, env(safe-area-inset-left, 0px));
+  padding-right: max(0.9rem, env(safe-area-inset-right, 0px));
+  font-size: 0.72rem;
+  color: rgba(247, 239, 226, 0.7);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.game-shell.racing .hud-bottom {
+  opacity: 1;
+}
+
+.hint-mobile {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .hint-desktop {
+    display: none;
+  }
+  .hint-mobile {
+    display: inline;
+  }
+}
+
+.stage-badge {
+  font-variant-numeric: tabular-nums;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(18, 22, 30, 0.42);
+  border: 1px solid rgba(247, 239, 226, 0.14);
+  font-size: 0.66rem;
+  letter-spacing: 0.04em;
+}
+
+/* Start / Finish overlay */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: max(1.5rem, env(safe-area-inset-bottom, 0px)) 1.25rem;
+  background: linear-gradient(
+    to top,
+    rgba(12, 16, 24, 0.56) 0%,
+    rgba(12, 16, 24, 0.08) 48%,
+    transparent 100%
+  );
+  transition: opacity 220ms ease;
+}
+
+.overlay.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: none;
+}
+
+.overlay-card {
+  width: min(100%, 380px);
+  padding: 1.05rem 1.3rem 1.05rem;
+  border-radius: 14px;
+  background: var(--surface-strong);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  text-align: center;
+}
+
+.overlay-card h1 {
+  margin: 0 0 0.35rem;
+  font-size: clamp(1.45rem, 4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.overlay-card p {
+  margin: 0 0 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+.overlay-results {
+  margin: 0 0 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  text-align: left;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0.65rem;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.result-row.me {
+  background: rgba(240, 164, 82, 0.2);
+  border: 1px solid rgba(240, 164, 82, 0.38);
+  font-weight: 600;
+}
+
+.primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: max(var(--target-size), 44px);
+  padding: 0.65rem 1.8rem;
+  border: none;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.primary-btn:hover {
+  filter: brightness(1.07);
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
+}
+
+.primary-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .hud-top {
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .hud-pill {
+    padding: 0.32rem 0.55rem;
+  }
+  .hud-speed {
+    display: none;
+  }
+  .hud-progress-wrap {
+    order: 3;
+    flex: 1 0 100%;
+    max-width: none;
+  }
+  .stage-badge {
+    display: none;
+  }
+}

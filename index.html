@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta
+      name="description"
+      content="A playable WebGL 2 river boat race through a winding evening valley to a stone bridge village."
+    />
+    <title>Evening Regatta — River Boat Race</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="game-canvas" aria-label="3D river boat race canvas"></canvas>
+
+      <!-- Touch steering zones (left / right half of screen) -->
+      <div class="touch-zones" id="touch-zones" aria-hidden="true">
+        <div class="touch-zone touch-left" id="touch-left">
+          <span class="touch-chevron">‹</span>
+        </div>
+        <div class="touch-zone touch-right" id="touch-right">
+          <span class="touch-chevron">›</span>
+        </div>
+      </div>
+
+      <!-- Minimal HUD -->
+      <header class="hud-top" aria-live="polite">
+        <div class="hud-pill hud-pos">
+          <span class="hud-label">POS</span>
+          <span class="hud-value" id="hud-pos">1<small>/4</small></span>
+        </div>
+        <div class="hud-progress-wrap" aria-label="Course progress">
+          <div class="hud-progress-track">
+            <div class="hud-progress-fill" id="hud-progress-fill"></div>
+            <div class="hud-progress-markers" id="hud-progress-markers"></div>
+          </div>
+          <span class="hud-progress-meta" id="hud-dist">540 m to bridge</span>
+        </div>
+        <div class="hud-right-group">
+          <div class="hud-pill hud-time">
+            <span class="hud-label">TIME</span>
+            <span class="hud-value" id="hud-time">0:00.0</span>
+          </div>
+          <div class="hud-pill hud-speed">
+            <span class="hud-value" id="hud-speed">0</span>
+            <span class="hud-unit">kt</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Subtle bottom bar: control hint & quality badge -->
+      <footer class="hud-bottom">
+        <span class="hint-desktop">← → steer · ↑ ↓ throttle · R restart · [ ] stage</span>
+        <span class="hint-mobile">Hold left or right side to steer</span>
+        <span class="stage-badge" id="stage-badge" title="Visual upgrade stage"></span>
+      </footer>
+
+      <!-- Start / Finish overlay -->
+      <section class="overlay" id="overlay" aria-label="Race menu">
+        <div class="overlay-card">
+          <h1 id="overlay-title">Evening Regatta</h1>
+          <p id="overlay-subtitle">
+            Weave down the valley river past three rival boats to the stone bridge village.
+          </p>
+          <div class="overlay-results" id="overlay-results" hidden></div>
+          <button type="button" class="primary-btn" id="start-btn">Start Race</button>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
